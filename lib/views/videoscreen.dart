@@ -1,10 +1,9 @@
 
 
+
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:videoplayer/models/videoModel.dart';
-
-
+import 'package:videoplayer/models/videoModel.dart'; 
 
 class VideoFeedPage extends StatefulWidget {
   const VideoFeedPage({super.key});
@@ -14,77 +13,142 @@ class VideoFeedPage extends StatefulWidget {
 }
 
 class _VideoFeedPageState extends State<VideoFeedPage> {
- 
+  final Map<int, VideoPlayerController> _controllers = {};
+  int _focusedIndex = 0;
+  final PageController _pageController = PageController();
+
+  @override
+  void initState() {
+    super.initState();
+   
+    _initController(0);
+    _initController(1);
+    _initController(2);
+  }
+
+  void _initController(int index) {
+    if (index < 0 || index >= videoData.length || _controllers.containsKey(index)) return;
+
+    final controller = VideoPlayerController.networkUrl(
+      Uri.parse(videoData[index].videoUrl),
+      // Use basic options to speed up loading
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
+    
+    _controllers[index] = controller;
+    
+    controller.initialize().then((_) {
+      if (index == _focusedIndex) {
+        controller.play();
+        controller.setLooping(true);
+      }
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _onPageChanged(int index) {
+    setState(() {
+      _focusedIndex = index;
+    });
+
+    
+    _controllers[index]?.play();
+    _controllers[index]?.setLooping(true);
+
+    _initController(index + 1);
+    _initController(index + 2);
+
+    List<int> keysToRemove = [];
+    _controllers.forEach((key, controller) {
+      if (key != index) {
+        controller.pause();
+      }
+
+      if ((key - index).abs() > 2) {
+        keysToRemove.add(key);
+      }
+    });
+
+    for (var key in keysToRemove) {
+      _controllers[key]?.dispose();
+      _controllers.remove(key);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    for (var controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       body: PageView.builder(
+        controller: _pageController,
         scrollDirection: Axis.vertical,
         itemCount: videoData.length,
+        onPageChanged: _onPageChanged,
         itemBuilder: (context, index) {
-          return VideoItem(data: videoData[index]);
+          return VideoItem(
+            data: videoData[index],
+            controller: _controllers[index],
+            isFocused: index == _focusedIndex,
+          );
         },
       ),
     );
   }
 }
 
-
-class VideoItem extends StatefulWidget {
+class VideoItem extends StatelessWidget {
   final VideoModel data;
-  const VideoItem({super.key, required this.data});
+  final VideoPlayerController? controller;
+  final bool isFocused;
 
-  @override
-  State<VideoItem> createState() => _VideoItemState();
-}
-
-class _VideoItemState extends State<VideoItem> {
-  late VideoPlayerController _controller;
-  bool _isInitialized = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.data.videoUrl))
-      ..initialize().then((_) {
-        setState(() {
-          _isInitialized = true;
-        });
-        _controller.play();
-        _controller.setLooping(true);
-      });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  const VideoItem({
+    super.key, 
+    required this.data, 
+    this.controller, 
+    required this.isFocused
+  });
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // 1. FULL SCREEN VIDEO BACKGROUND
-        _isInitialized
-            ? SizedBox.expand(
-                child: FittedBox(
-                  fit: BoxFit.cover,
-                  child: SizedBox(
-                    width: _controller.value.size.width,
-                    height: _controller.value.size.height,
-                    child: VideoPlayer(_controller),
+    
+        Center(
+          child: (controller != null && controller!.value.isInitialized)
+              ? SizedBox.expand(
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: controller!.value.size.width,
+                      height: controller!.value.size.height,
+                      child: VideoPlayer(controller!),
+                    ),
                   ),
-                ),
-              )
-            : const Center(child: CircularProgressIndicator(color: Colors.white)),
+                )
+              : const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)),
+        ),
 
-        // 2. RIGHT SIDE ACTION BAR
+        _buildUIOverlay(),
+      ],
+    );
+  }
+
+  Widget _buildUIOverlay() {
+    return Stack(
+      children: [
+     
         Positioned(
           right: 15,
-          bottom: 60,
+          bottom: 100, 
           child: Column(
             children: [
               _buildCircularActionButton(Icons.favorite_border),
@@ -96,7 +160,6 @@ class _VideoItemState extends State<VideoItem> {
           ),
         ),
 
-        // 3. PRODUCT CARD & USER INFO
         Positioned(
           bottom: 40,
           left: 15,
@@ -104,7 +167,7 @@ class _VideoItemState extends State<VideoItem> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Floating Product Card
+          
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -116,8 +179,13 @@ class _VideoItemState extends State<VideoItem> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(15),
                       child: Image.network(
-                        widget.data.thumbUrl,
-                        width: 85, height: 85, fit: BoxFit.cover,
+                        data.thumbUrl,
+                        width: 85, 
+                        height: 85, 
+                        fit: BoxFit.cover,
+                                            
+                        cacheWidth: 250, 
+                        errorBuilder: (context, error, stackTrace) => Container(color: Colors.grey, width: 85, height: 85),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -125,24 +193,17 @@ class _VideoItemState extends State<VideoItem> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(widget.data.productName, 
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
-                          Text(widget.data.productDesc, 
-                            style: const TextStyle(color: Colors.white70, fontSize: 13), maxLines: 2, overflow: TextOverflow.ellipsis),
+                          Text(data.productName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                          Text(data.productDesc, style: const TextStyle(color: Colors.white70, fontSize: 13), maxLines: 2, overflow: TextOverflow.ellipsis),
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              Text("\$ ${widget.data.price}", 
-                                style: const TextStyle(color: Color(0xFF00E676), fontWeight: FontWeight.bold, fontSize: 18)),
+                              Text("\$ ${data.price}", style: const TextStyle(color: Color(0xFF00E676), fontWeight: FontWeight.bold, fontSize: 18)),
                               const Spacer(),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Text("View More", 
-                                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12)),
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+                                child: const Text("View More", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12)),
                               ),
                             ],
                           ),
@@ -153,19 +214,12 @@ class _VideoItemState extends State<VideoItem> {
                 ),
               ),
               const SizedBox(height: 20),
-              
-              // User Info Section
+              // User Info
               Row(
                 children: [
                   Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 1),
-                    ),
-                    child: CircleAvatar(
-                      radius: 22, 
-                      backgroundImage: NetworkImage(widget.data.userImage)
-                    ),
+                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1)),
+                    child: CircleAvatar(radius: 25, backgroundImage: NetworkImage(data.userImage)),
                   ),
                   const SizedBox(width: 10),
                   Column(
@@ -173,27 +227,15 @@ class _VideoItemState extends State<VideoItem> {
                     children: [
                       Row(
                         children: [
-                          Text(widget.data.userName, 
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                          Text(data.userName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                           const SizedBox(width: 8),
-                          ElevatedButton.icon(
-                            onPressed: () {},
-                            icon: const Icon(Icons.person_add_alt_1, size: 16, color: Colors.white),
-                            label: const Text("Follow", style: TextStyle(color: Colors.white, fontSize: 12)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF4285F4),
-                              minimumSize: const Size(80, 30),
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                            ),
-                          ),
+                          _buildFollowButton(),
                         ],
                       ),
                       Row(
                         children: [
                           const Icon(Icons.location_on_outlined, color: Colors.white70, size: 14),
-                        
-                          Text(widget.data.location, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                          Text(data.location, style: const TextStyle(color: Colors.white, fontSize: 13)),
                         ],
                       ),
                     ],
@@ -201,11 +243,25 @@ class _VideoItemState extends State<VideoItem> {
                 ],
               ),
               const SizedBox(height: 10),
-              Text(widget.data.caption, style: const TextStyle(color: Colors.white, fontSize: 14)),
+              Text(data.caption, style: const TextStyle(color: Colors.white, fontSize: 14)),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildFollowButton() {
+    return ElevatedButton.icon(
+      onPressed: () {},
+      icon: const Icon(Icons.person_add_alt_1, size: 16, color: Colors.white),
+      label: const Text("Follow", style: TextStyle(color: Colors.white, fontSize: 12)),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFF4285F4),
+        minimumSize: const Size(80, 30),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
     );
   }
 
@@ -215,10 +271,7 @@ class _VideoItemState extends State<VideoItem> {
       child: Container(
         height: 45,
         width: 45,
-        decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.3),
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: Colors.black.withOpacity(0.3), shape: BoxShape.circle),
         child: Icon(icon, color: Colors.white, size: 28),
       ),
     );
