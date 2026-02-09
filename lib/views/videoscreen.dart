@@ -14,31 +14,7 @@ class VideoFeedPage extends StatefulWidget {
 }
 
 class _VideoFeedPageState extends State<VideoFeedPage> {
-  // --- MOCK DATA ARRAY ---
-  final List<VideoModel> videoData = [
-    VideoModel(
-      videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4',
-      thumbUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff',
-      productName: "Sports Shoes",
-      productDesc: "These sports shoes feature a lightweight design...",
-      price: "4500.0",
-      userName: "Thomas",
-      userImage: 'https://i.pravatar.cc/150?u=thomas',
-      location: "Nigeria",
-      caption: "New arrivals in stock! 👟",
-    ),
-    VideoModel(
-      videoUrl: 'https://samplelib.com/lib/preview/mp4/sample-5s.mp4',
-      thumbUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30',
-      productName: "Smart Watch",
-      productDesc: "Stay connected with the latest health tracking features...",
-      price: "12000.0",
-      userName: "Sarah",
-      userImage: 'https://i.pravatar.cc/150?u=sarah',
-      location: "Dubai",
-      caption: "Check out this sleek design!",
-    ),
-  ];
+ 
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +31,7 @@ class _VideoFeedPageState extends State<VideoFeedPage> {
   }
 }
 
-// --- REUSABLE VIDEO ITEM COMPONENT ---
+
 class VideoItem extends StatefulWidget {
   final VideoModel data;
   const VideoItem({super.key, required this.data});
