@@ -31,7 +31,7 @@ class _VideoFeedPageState extends State<VideoFeedPage> {
 
     final controller = VideoPlayerController.networkUrl(
       Uri.parse(videoData[index].videoUrl),
-      // Use basic options to speed up loading
+      
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     );
     
@@ -46,24 +46,28 @@ class _VideoFeedPageState extends State<VideoFeedPage> {
     });
   }
 
-  void _onPageChanged(int index) {
+void _onPageChanged(int index) {
     setState(() {
       _focusedIndex = index;
     });
 
-    
+    // 1. Play the current video
     _controllers[index]?.play();
     _controllers[index]?.setLooping(true);
 
-    _initController(index + 1);
-    _initController(index + 2);
+    // 2. Pre-initialize the next AND previous videos
+    _initController(index + 1); // Video below
+    _initController(index - 1); // Video above (This fixes your issue)
 
     List<int> keysToRemove = [];
     _controllers.forEach((key, controller) {
+      // 3. Pause all videos except the focused one
       if (key != index) {
         controller.pause();
       }
 
+      // 4. Dispose controllers that are too far away (Buffer of 2)
+      // This keeps controllers at index-2, index-1, index, index+1, index+2
       if ((key - index).abs() > 2) {
         keysToRemove.add(key);
       }
@@ -83,7 +87,7 @@ class _VideoFeedPageState extends State<VideoFeedPage> {
     }
     super.dispose();
   }
-
+    
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -104,6 +108,7 @@ class _VideoFeedPageState extends State<VideoFeedPage> {
     );
   }
 }
+ 
 
 class VideoItem extends StatelessWidget {
   final VideoModel data;
