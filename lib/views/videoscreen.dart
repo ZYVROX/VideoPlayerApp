@@ -1,9 +1,6 @@
-
-
-
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:videoplayer/models/videoModel.dart'; 
+import 'package:videoplayer/models/videoModel.dart';
 
 class VideoFeedPage extends StatefulWidget {
   const VideoFeedPage({super.key});
@@ -20,23 +17,26 @@ class _VideoFeedPageState extends State<VideoFeedPage> {
   @override
   void initState() {
     super.initState();
-   
+
     _initController(0);
     _initController(1);
     _initController(2);
   }
 
   void _initController(int index) {
-    if (index < 0 || index >= videoData.length || _controllers.containsKey(index)) return;
+    if (index < 0 ||
+        index >= videoData.length ||
+        _controllers.containsKey(index))
+      return;
 
     final controller = VideoPlayerController.networkUrl(
       Uri.parse(videoData[index].videoUrl),
-      
+
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     );
-    
+
     _controllers[index] = controller;
-    
+
     controller.initialize().then((_) {
       if (index == _focusedIndex) {
         controller.play();
@@ -46,7 +46,7 @@ class _VideoFeedPageState extends State<VideoFeedPage> {
     });
   }
 
-void _onPageChanged(int index) {
+  void _onPageChanged(int index) {
     setState(() {
       _focusedIndex = index;
     });
@@ -87,7 +87,7 @@ void _onPageChanged(int index) {
     }
     super.dispose();
   }
-    
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -108,7 +108,6 @@ void _onPageChanged(int index) {
     );
   }
 }
- 
 
 class VideoItem extends StatelessWidget {
   final VideoModel data;
@@ -116,17 +115,16 @@ class VideoItem extends StatelessWidget {
   final bool isFocused;
 
   const VideoItem({
-    super.key, 
-    required this.data, 
-    this.controller, 
-    required this.isFocused
+    super.key,
+    required this.data,
+    this.controller,
+    required this.isFocused,
   });
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
-    
         Center(
           child: (controller != null && controller!.value.isInitialized)
               ? SizedBox.expand(
@@ -139,7 +137,12 @@ class VideoItem extends StatelessWidget {
                     ),
                   ),
                 )
-              : const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)),
+              : const Center(
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                ),
         ),
 
         _buildUIOverlay(),
@@ -150,10 +153,9 @@ class VideoItem extends StatelessWidget {
   Widget _buildUIOverlay() {
     return Stack(
       children: [
-     
         Positioned(
           right: 15,
-          bottom: 100, 
+          bottom: 100,
           child: Column(
             children: [
               _buildCircularActionButton(Icons.favorite_border),
@@ -172,7 +174,6 @@ class VideoItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-          
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -185,12 +186,16 @@ class VideoItem extends StatelessWidget {
                       borderRadius: BorderRadius.circular(15),
                       child: Image.network(
                         data.thumbUrl,
-                        width: 85, 
-                        height: 85, 
+                        width: 85,
+                        height: 85,
                         fit: BoxFit.cover,
-                                            
-                        cacheWidth: 250, 
-                        errorBuilder: (context, error, stackTrace) => Container(color: Colors.grey, width: 85, height: 85),
+
+                        cacheWidth: 250,
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          color: Colors.grey,
+                          width: 85,
+                          height: 85,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -198,17 +203,52 @@ class VideoItem extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(data.productName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
-                          Text(data.productDesc, style: const TextStyle(color: Colors.white70, fontSize: 13), maxLines: 2, overflow: TextOverflow.ellipsis),
+                          Text(
+                            data.productName,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                            ),
+                          ),
+                          Text(
+                            data.productDesc,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              Text("\$ ${data.price}", style: const TextStyle(color: Color(0xFF00E676), fontWeight: FontWeight.bold, fontSize: 18)),
+                              Text(
+                                "\$ ${data.price}",
+                                style: const TextStyle(
+                                  color: Color(0xFF00E676),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                ),
+                              ),
                               const Spacer(),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-                                child: const Text("View More", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12)),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Text(
+                                  "View More",
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -219,12 +259,18 @@ class VideoItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              // User Info
+
               Row(
                 children: [
                   Container(
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1)),
-                    child: CircleAvatar(radius: 25, backgroundImage: NetworkImage(data.userImage)),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1),
+                    ),
+                    child: CircleAvatar(
+                      radius: 25,
+                      backgroundImage: NetworkImage(data.userImage),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Column(
@@ -232,15 +278,32 @@ class VideoItem extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Text(data.userName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                          Text(
+                            data.userName,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
                           const SizedBox(width: 8),
                           _buildFollowButton(),
                         ],
                       ),
                       Row(
                         children: [
-                          const Icon(Icons.location_on_outlined, color: Colors.white70, size: 14),
-                          Text(data.location, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                          const Icon(
+                            Icons.location_on_outlined,
+                            color: Colors.white70,
+                            size: 14,
+                          ),
+                          Text(
+                            data.location,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -248,7 +311,10 @@ class VideoItem extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              Text(data.caption, style: const TextStyle(color: Colors.white, fontSize: 14)),
+              Text(
+                data.caption,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+              ),
             ],
           ),
         ),
@@ -260,7 +326,10 @@ class VideoItem extends StatelessWidget {
     return ElevatedButton.icon(
       onPressed: () {},
       icon: const Icon(Icons.person_add_alt_1, size: 16, color: Colors.white),
-      label: const Text("Follow", style: TextStyle(color: Colors.white, fontSize: 12)),
+      label: const Text(
+        "Follow",
+        style: TextStyle(color: Colors.white, fontSize: 12),
+      ),
       style: ElevatedButton.styleFrom(
         backgroundColor: const Color(0xFF4285F4),
         minimumSize: const Size(80, 30),
@@ -276,7 +345,10 @@ class VideoItem extends StatelessWidget {
       child: Container(
         height: 45,
         width: 45,
-        decoration: BoxDecoration(color: Colors.black.withOpacity(0.3), shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: Colors.black.withOpacity(0.3),
+          shape: BoxShape.circle,
+        ),
         child: Icon(icon, color: Colors.white, size: 28),
       ),
     );
