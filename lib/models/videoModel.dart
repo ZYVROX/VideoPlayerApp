@@ -53,7 +53,7 @@ final List<VideoModel> videoData = [
         'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
     thumbUrl: 'https://picsum.photos/300/500?random=2',
     productName: "Smart Watch",
-    productDesc: "Track fitness, heart rate, and notifications...",
+    productDesc: "Track fitness, heart rate, and notifications and all health issues can be detect via this you can also contact with our physician.",
     price: "12000.0",
     userName: "Sarah",
     userImage: 'https://i.pravatar.cc/150?u=sarah',
@@ -73,29 +73,7 @@ final List<VideoModel> videoData = [
     caption: "Pure sound, zero noise 🎧",
   ),
 
-  VideoModel(
-    videoUrl: 'https://samplelib.com/lib/preview/mp4/sample-5s.mp4',
-    thumbUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30',
-    productName: "Smart Watch",
-    productDesc: "Stay connected with the latest health tracking features...",
-    price: "12000.0",
-    userName: "Sarah",
-    userImage: 'https://i.pravatar.cc/150?u=sarah',
-    location: "Dubai",
-    caption: "Check out this sleek design!",
-  ),
 
-  VideoModel(
-    videoUrl: 'https://samplelib.com/lib/preview/mp4/sample-10s.mp4',
-    thumbUrl: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9',
-    productName: "Wireless Headphones",
-    productDesc: "Experience crystal-clear sound with noise cancellation...",
-    price: "8500.0",
-    userName: "Alex",
-    userImage: 'https://i.pravatar.cc/150?u=alex',
-    location: "USA",
-    caption: "Sound that moves with you 🎧",
-  ),
 
   VideoModel(
     videoUrl:

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import 'package:videoplayer/models/videoModel.dart';
 
@@ -68,6 +69,7 @@ class _VideoFeedPageState extends State<VideoFeedPage> {
 
       // 4. Dispose controllers that are too far away (Buffer of 2)
       // This keeps controllers at index-2, index-1, index, index+1, index+2
+
       if ((key - index).abs() > 2) {
         keysToRemove.add(key);
       }
@@ -90,7 +92,16 @@ class _VideoFeedPageState extends State<VideoFeedPage> {
 
   @override
   Widget build(BuildContext context) {
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        systemStatusBarContrastEnforced: false,
+      ),
+    );
+
     return Scaffold(
+      extendBodyBehindAppBar: true,
       backgroundColor: Colors.black,
       body: PageView.builder(
         controller: _pageController,
@@ -121,8 +132,19 @@ class VideoItem extends StatelessWidget {
     required this.isFocused,
   });
 
+
+
+
   @override
   Widget build(BuildContext context) {
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        systemStatusBarContrastEnforced: false,
+      ),
+    );
+
     return Stack(
       children: [
         Center(
@@ -213,6 +235,7 @@ class VideoItem extends StatelessWidget {
                           ),
                           Text(
                             data.productDesc,
+
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 13,
